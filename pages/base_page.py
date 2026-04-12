@@ -10,6 +10,7 @@ from selenium.webdriver import ActionChains
 
 
 
+
 class BasePage:
 
     def __init__(self, driver, timeout=20):
@@ -24,14 +25,9 @@ class BasePage:
         return self.wait.until(
             EC.visibility_of_element_located(locator)
         )
-
     
-    def find_all(self, locator):
-        return self.driver.find_elements(*locator)
-    
-    def click_element_with_wait(self, locator, timeout=20):
-
-        element = WebDriverWait(self.driver, timeout).until(
+    def click_element_with_wait(self, locator):
+        element = self.wait.until(
             EC.element_to_be_clickable(locator)
         )
         element.click()
@@ -92,7 +88,8 @@ class BasePage:
             actions.release(target_element)
                 
             actions.perform()
-                
-            
+
+    def execute_script(self, script):
+        self.driver.execute_script(script)
 
     

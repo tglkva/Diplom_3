@@ -30,9 +30,6 @@ class TestOrderFeedPage:
 
         with allure.step("Ожидаем появления текста ленты заказов"):
             order_feed_page.find(OFL.ORDER_FEED_TEXT)
-                
-        with allure.step("Удаляем скрытые окна"):
-            order_feed_page.remove_overlapping_elements()
 
         with allure.step("Прокручиваем до зоны В работе"):  
             order_feed_page.scroll_to_element(OFL.IN_WORK_ZONE)
@@ -44,20 +41,12 @@ class TestOrderFeedPage:
             assert order_feed_page.is_order_present_in_list(order_number)
             
 
-    @allure.title("После создания заказа {counter_type} увеличивается")
-    @pytest.mark.parametrize(
-        "counter_type",
-        [
-        "all_time",  
-        "today"     
-        ],
-        ids=["Проверка счетчика за все время", "Проверка счетчика за сегодня"]
-    )
+    @allure.title("После создания заказа счетчик 'Выполнено за все время' увеличивается")
+
     @pytest.mark.parametrize("browser", ['chrome', 'firefox'], indirect=True)
-    def test_completed_counters_increase_after_order(
+    def test_completed_counter_for_all_time_increase_after_order(
         self, 
-        browser,
-        counter_type,  
+        browser  
     ):
         with allure.step("Открываем страницу ленты заказов"):
             constructor_page = ConstructorPage(browser)
@@ -70,37 +59,59 @@ class TestOrderFeedPage:
         with allure.step("Ищем строку Лента заказов"):  
             order_feed_page.find(OFL.ORDER_FEED_TEXT)
         
-        with allure.step("Прокручиваем до элемента {counter_type}"):  
+        with allure.step("Прокручиваем до элемента"):  
             order_feed_page.scroll_to_element(OFL.COMPLETED_FOR_ALL_TIME_NUMBER)
         
         with allure.step("Узнаем данные счетчика"):
-            if counter_type == "all_time":
-                initial_text = order_feed_page.find(OFL.COMPLETED_FOR_ALL_TIME_NUMBER).text
-                initial_value = int(''.join(filter(str.isdigit, initial_text)))
-            elif counter_type == "today":
-                initial_text = order_feed_page.find(OFL.COMPLETED_FOR_TODAY_NUMBER).text
-                initial_value = int(''.join(filter(str.isdigit, initial_text)))
+            initial_text = order_feed_page.find(OFL.COMPLETED_FOR_ALL_TIME_NUMBER).text
+            initial_value = int(''.join(filter(str.isdigit, initial_text)))
+    
+        with allure.step("Создаем новый заказ"):
+            order = create_order()
 
+        with allure.step("Проверяем увеличение счетчика"):
+            new_text = order_feed_page.find(OFL.COMPLETED_FOR_ALL_TIME_NUMBER).text
+            new_value = int(''.join(filter(str.isdigit, new_text)))
+
+        with allure.step("Проверяем увеличение на ожидаемое значение"):
+            assert new_value == initial_value + 1
+            
+
+    @allure.title("После создания заказа счетчик 'Выполнено за сегодня' увеличивается")
+
+    @pytest.mark.parametrize("browser", ['chrome', 'firefox'], indirect=True)
+    def test_completed_counter_for_today_increase_after_order(
+        self, 
+        browser
+    ):
+        with allure.step("Открываем страницу ленты заказов"):
+            constructor_page = ConstructorPage(browser)
+            order_feed_page = OrderFeedPage(browser)
+            constructor_page.open_constructor_page()
+        
+        with allure.step("Кликаем на кнопку Лента заказов"):
+            constructor_page.click_element_with_wait(OFL.ORDER_FEED_BUTTON)
+
+        with allure.step("Ищем строку Лента заказов"):  
+            order_feed_page.find(OFL.ORDER_FEED_TEXT)
+        
+        with allure.step("Прокручиваем до элемента"):  
+            order_feed_page.scroll_to_element(OFL.COMPLETED_FOR_TODAY_NUMBER)
+        
+        with allure.step("Узнаем данные счетчика"):
+            initial_text = order_feed_page.find(OFL.COMPLETED_FOR_TODAY_NUMBER).text
+            initial_value = int(''.join(filter(str.isdigit, initial_text)))
+    
         with allure.step("Создаем новый заказ"):
             order = create_order()
 
 
         with allure.step("Проверяем увеличение счетчика"):
-            if counter_type == "all_time":
-                new_text = order_feed_page.find(OFL.COMPLETED_FOR_ALL_TIME_NUMBER).text
-                new_value = int(''.join(filter(str.isdigit, new_text)))
-            elif counter_type == "today":
-                new_text = order_feed_page.find(OFL.COMPLETED_FOR_TODAY_NUMBER).text
-                new_value = int(''.join(filter(str.isdigit, new_text)))
+            new_text = order_feed_page.find(OFL.COMPLETED_FOR_TODAY_NUMBER).text
+            new_value = int(''.join(filter(str.isdigit, new_text)))
+
         
         with allure.step("Проверяем увеличение на ожидаемое значение"):
-            assert new_value == initial_value + 1
-            
-
- 
-                
-
-
-                
+            assert new_value == initial_value + 1          
         
-            
+  

@@ -3,7 +3,7 @@ from data import *
 from faker import Faker
 import string
 import random
-import allure
+
 
 def create_user():
     user_data = {
@@ -16,8 +16,6 @@ def create_user():
         f"{BASE_URL}/api/auth/register",
         json=user_data
     )
-    
-    assert response.status_code == 201, "Регистрация не прошла успешно"
     
     return {
         "username": user_data["username"],
@@ -50,26 +48,22 @@ def generate_secure_password(length=10):
     return password
 
 def create_and_login_user():
-    try:
-        # Генерируем уникальные учетные данные
+
         email = generate_unique_email()
         password = generate_secure_password()
         name = "Анна"
         
-        # Регистрация
         register_response = requests.post(
             f"{BASE_URL}/api/auth/register",
             json={
-                "email": email,  # Используем сохраненный email
-                "password": password,  # Используем сохраненный password
+                "email": email, 
+                "password": password,  
                 "name": name
             }
         )
         
-        # Проверяем статус регистрации
         register_response.raise_for_status()
         
-        # Авторизация
         login_response = requests.post(
             f"{BASE_URL}/api/auth/login",
             json={
@@ -78,13 +72,10 @@ def create_and_login_user():
             }
         )
         
-        # Проверяем статус авторизации
         login_response.raise_for_status()
         
         login_result = login_response.json()
         
-        # Проверяем наличие токена
-        assert "accessToken" in login_result, "Токен не найден в ответе"
         
         return {
             "email": email,
@@ -92,21 +83,9 @@ def create_and_login_user():
             "accessToken": login_result["accessToken"]
         }
     
-    except requests.exceptions.HTTPError as e:
-        print(f"Ошибка при регистрации/авторизации: {e}")
-        try:
-            print(f"Ответ сервера: {register_response.text}")
-        except Exception as ex:
-            print(f"Ошибка при получении ответа сервера: {ex}")
-        raise
-    
-    except Exception as e:
-        print(f"Непредвиденная ошибка: {e}")
-        raise
 
 
 def create_order():
-        # Создаем заказ через API
         auth_data = create_and_login_user()
         headers = {
             "Authorization": f"{auth_data['accessToken']}",

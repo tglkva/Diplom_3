@@ -8,30 +8,27 @@ from user_methods import *
 
 @pytest.fixture(scope="function")
 def browser(request):
-    browser_name = request.param  # Получаем название браузера из параметров
+    browser_name = request.param  
     
     if browser_name == 'chrome':
         driver = webdriver.Chrome(service=ChromeService())
     elif browser_name == 'firefox':
         driver = webdriver.Firefox(service=FirefoxService())
     
-    yield driver  # Возвращаем драйвер
+    yield driver  
     driver.quit() 
 
 
 @pytest.fixture
 def prepare_test_data():
-    try:
-        # Получаем учётные данные и токен
+
         auth_data = create_and_login_user()
         
-        # Формируем заголовки
         headers = {
             "Authorization": f"{auth_data['accessToken']}",
             "Content-Type": "application/json"
         }
         
-        # Создаём заказ
         response = requests.post(
             f"{BASE_URL}/api/orders",
             headers=headers,
@@ -45,25 +42,15 @@ def prepare_test_data():
             }
         )
         
-        # Проверяем статус ответа
         response.raise_for_status()
         
         order_response = response.json()
         
-        # Извлекаем номер заказа (number) из ответа API
-        order_number = order_response["order"]["number"]  # Учитываем структуру JSON из примера
+        order_number = order_response["order"]["number"]  
         
-        # Передаём номер заказа в тестовый контекст
         yield {
-            "number": order_number  # Теперь переменная называется order_number
+            "number": order_number  
         }
         
-    except requests.exceptions.HTTPError as e:
-        print(f"Ошибка при создании заказа: {e}")
-        if response:
-            print(f"Статус ответа: {response.status_code}")
-            try:
-                print(f"Тело ответа: {response.text}")
-            except Exception as ex:
-                print(f"Ошибка при получении тела ответа: {ex}")
-        raise
+
+

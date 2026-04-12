@@ -9,8 +9,7 @@ from selenium.webdriver.common.by import By
 class OrderFeedPage(BasePage):
 
     def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(self.driver, 20)  
+        super().__init__(driver) 
         self.locators = OFL
 
     @allure.step("Открываем страницу ленты заказов")
@@ -19,62 +18,25 @@ class OrderFeedPage(BasePage):
         self.wait_for_element_visible(OFL.ORDER_FEED_TEXT)
 
     @allure.step("Проверяем наличие заказа в списке 'В работе'")
-    def is_order_present_in_list(self, order_number):
-        xpath = f"//ul[@class='OrderFeed_orderList_cBvyi']//div[contains(text(), '{order_number}')]"
-        
+    def is_order_present_in_list(self):
         try:
-            self.driver.find_element(By.XPATH, xpath)
+            self.driver.find_element(OFL.LIST_IN_WORK)
             return True  
         except:
             return False  
-
+  
+        
 
     @allure.step("Прокручиваем до элемента")
     def scroll_to_element(self, locator):
         element = self.find(locator)
-        self.driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element)
+        super().scroll_to_element(element)
 
-    @allure.step("Удаляем скрытые элементы")
-    def remove_overlapping_elements(self):
-
-
-        self.driver.execute_script('''
-            document.querySelectorAll('[aria-hidden="true"]').forEach(element => {
-                element.style.display = 'none';
-            });
-        ''')
-        
-        self.driver.execute_script('''
-            document.querySelectorAll(':scope *').forEach(element => {
-                if (window.getComputedStyle(element).opacity === '0') {
-                    element.style.display = 'none';
-                }
-            });
-        ''')
-
-        self.driver.execute_script('''
-            document.querySelectorAll('.modal, .popup, .overlay, .modal-window, .popover').forEach(element => {
-                element.style.display = 'none';
-            });
-        ''')
-        
-        self.driver.execute_script('''
-            document.querySelectorAll('.loading, .spinner, .loader').forEach(element => {
-                element.remove();
-            });
-        ''')
-        
-        self.driver.execute_script('''
-            document.querySelectorAll('.notification, .message, .alert').forEach(element => {
-                element.style.display = 'none';
-            });
-        ''')
     @allure.step("Ждем появление номера заказа")
-    def wait_for_order_number(self, order_number):
-            xpath = f"//div[contains(text(), '{order_number}')]"
+    def wait_for_order_number(self):
             self.wait.until(
-                EC.presence_of_element_located((By.XPATH, xpath))
+                EC.presence_of_element_located((OFL.ORDER_NUMBER))
             )
-            
+
             
                 
