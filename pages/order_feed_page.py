@@ -19,24 +19,20 @@ class OrderFeedPage(BasePage):
 
     @allure.step("Проверяем наличие заказа в списке 'В работе'")
     def is_order_present_in_list(self):
-        try:
-            self.driver.find_element(OFL.LIST_IN_WORK)
-            return True  
-        except:
-            return False  
+        return self.is_element_present(OFL.LIST_IN_WORK)
   
-        
-
     @allure.step("Прокручиваем до элемента")
     def scroll_to_element(self, locator):
         element = self.find(locator)
         super().scroll_to_element(element)
 
     @allure.step("Ждем появление номера заказа")
-    def wait_for_order_number(self):
-            self.wait.until(
-                EC.presence_of_element_located((OFL.ORDER_NUMBER))
-            )
+    def wait_for_order_number(self, order_number):
+        order_locator = (
+            self.locators.ORDER_NUMBER[0],
+            self.locators.ORDER_NUMBER[1].format(order_number=order_number)  
+        )  
+        element = self.wait_for_element_visible(order_locator)
+        return element
 
-            
                 

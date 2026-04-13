@@ -31,9 +31,6 @@ class TestOrderFeedPage:
         with allure.step("Ожидаем появления текста ленты заказов"):
             order_feed_page.find(OFL.ORDER_FEED_TEXT)
 
-        with allure.step("Прокручиваем до зоны В работе"):  
-            order_feed_page.scroll_to_element(OFL.IN_WORK_ZONE)
-
         with allure.step("Ждем появление номера заказа"): 
             order_feed_page.wait_for_order_number(order_number)
 

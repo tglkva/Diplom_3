@@ -27,6 +27,8 @@ class ConstructorPage(BasePage):
     @allure.step('Ожидаем появление текста Детали ингредиентов')
     def wait_for_visability_of_ingredient_details_text(self):
         element =  self.wait_for_clickable(CPL.INGREDIENT_DETAILS_TEXT)
+
+    
         
 
 

@@ -12,4 +12,4 @@ class OrderFeedPageLocators:
     COMPLETED_FOR_TODAY_NUMBER = (By.XPATH, "(//p[text()='Выполнено за сегодня:']/following-sibling::p)")
     CONSTRUCTOR_BUTTON = (By.XPATH, "(//p[text()='Конструктор'])")
     LIST_IN_WORK = (By.XPATH,"(//ul[@class='OrderFeed_orderList_cBvyi']//div[contains(text(), '{order_number}')]")
-    ORDER_NUMBER = (By.XPATH, "(//div[contains(text(), '{order_number}')]")
+    ORDER_NUMBER = (By.XPATH, "(//div[contains(text(), '{order_number}')])")

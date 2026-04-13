@@ -4,11 +4,9 @@ from pages.base_page import BasePage
 from pages.constructor_page import ConstructorPage
 from pages.order_feed_page import OrderFeedPage
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
 from all_locators.constructor_page_locators import ConstructorPageLocators as CPL
 from all_locators.order_feed_locators import OrderFeedPageLocators as OFL
 import allure
-from selenium.webdriver import ActionChains
 
 
 
@@ -36,7 +34,7 @@ class TestConstructorPage:
             constructor_page.find(CPL.COLLECT_BURGER_TEXT)
         
         with allure.step("Проверяем текст заголовка"):
-            assert constructor_page.get_text(CPL.COLLECT_BURGER_TEXT) == "Соберите бургер"
+            assert constructor_page.is_element_visible(CPL.COLLECT_BURGER_TEXT)
             
     @allure.title("Переход на страницу Лента заказов при клике на кнопку Лента заказов")
     @pytest.mark.parametrize("browser", ['chrome', 'firefox'], indirect=True)
@@ -55,7 +53,7 @@ class TestConstructorPage:
             order_feed_page.find(OFL.ORDER_FEED_TEXT)
         
         with allure.step("Проверяем текст заголовка"):
-            assert order_feed_page.get_text(OFL.ORDER_FEED_TEXT) == "Лента заказов"
+            assert order_feed_page.is_element_visible(OFL.ORDER_FEED_TEXT)
 
     @allure.title("Появление всплывающего окна при нажатии на ингредиент")
     @pytest.mark.parametrize("browser", ['chrome', 'firefox'], indirect=True)

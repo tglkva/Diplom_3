@@ -46,6 +46,7 @@ class BasePage:
 
     def scroll_to_element(self, element):
         self.driver.execute_script("arguments[0].scrollIntoView(true);", element)
+        return element
 
     def click_with_js(self, element):
         self.driver.execute_script("arguments[0].click();", element)
@@ -92,4 +93,9 @@ class BasePage:
     def execute_script(self, script):
         self.driver.execute_script(script)
 
-    
+    def is_element_present(self, locator):
+        try:
+            self.find(locator)
+            return True
+        except:
+            return False

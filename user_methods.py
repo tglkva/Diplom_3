@@ -106,4 +106,4 @@ def create_order():
         response.raise_for_status()
         order_response = response.json()
         order_number = order_response["order"]["number"]
-        yield order_number
+        return order_number
